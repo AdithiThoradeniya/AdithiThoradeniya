@@ -9,9 +9,9 @@ from .svg import document, esc, num, text
 
 WIDTH = 860
 CX = WIDTH / 2
-CY = 372              # centre of the semicircles, on the ground line
-FIRST_R = 150         # radius of the inner wall
-RING_GAP = 78         # radius step between walls
+CY = 384              # centre of the semicircles, on the ground line
+FIRST_R = 138         # radius of the inner wall
+RING_GAP = 96         # radius step: room for a wall label plus the next wall's logo names
 ARC_FROM, ARC_TO = 162.0, 18.0   # degrees; tools spread across this arc
 ICON = 26
 LABEL = 9
@@ -42,7 +42,7 @@ def render_walls(walls: List[Dict], icons: Dict[str, Icon], theme) -> str:
         parts.append(f'<path d="{_arc(r)}" fill="none" stroke="{theme.ink}" stroke-opacity=".55" '
                      f'stroke-width="2" stroke-dasharray="1 5" stroke-linecap="round"/>')
         parts.append(_merlons(r, theme))
-        defs.append(f'<path id="wall{ring}" d="{_arc(r + 18)}"/>')
+        defs.append(f'<path id="wall{ring}" d="{_arc(r + 14)}"/>')
         label = f"{wall['name'].upper()} · {wall['holds'].upper()}"
         parts.append(
             f'<text font-size="10" font-weight="700" letter-spacing="2" fill="{theme.accent}">'
@@ -52,7 +52,7 @@ def render_walls(walls: List[Dict], icons: Dict[str, Icon], theme) -> str:
         for i, tool in enumerate(tools):
             frac = 0.5 if len(tools) == 1 else i / (len(tools) - 1)
             a = math.radians(ARC_FROM + (ARC_TO - ARC_FROM) * frac)
-            x, y = CX + (r - 26) * math.cos(a), CY - (r - 26) * math.sin(a)
+            x, y = CX + (r - 34) * math.cos(a), CY - (r - 34) * math.sin(a)
             parts.append(draw_player(icons.get(tool.get("icon", "")), tool.get("mono", tool["name"][:2]),
                                      x, y, ICON, theme))
             parts.append(text(x, y + ICON / 2 + 11, tool["name"], size=LABEL, fill=theme.text, anchor="middle"))

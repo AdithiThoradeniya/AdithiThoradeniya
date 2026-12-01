@@ -1,0 +1,75 @@
+# Content for the generated README assets. Edit, then run: python scripts/build.py
+# icon = file stem in assets/icons/; mono = monogram when there is no logo.
+
+hero:
+  # eren-cutout.png = ~/Downloads/eren.jpg cut out with macOS Vision, cropped to the subject
+  # (74, 22, 369, 414), then ImageOps.autocontrast(cutoff=1). Gitignored: only the dots are published.
+  portrait: assets/src/eren-cutout.png
+  cols: 50          # braille cells across
+  rows: 32          # braille cells down
+  gamma: 2.6        # >1 thins the dots, <1 fills them in
+  outline: true     # without it the light-skinned arm vanishes on cream
+  title: Adithi Thoradeniya
+  role: "Software engineer · Scout Regiment, Full-stack Division"
+  caption: '"Beyond the stack are... more frameworks."'
+  horizon:
+    - {name: React, icon: react}
+    - {name: TypeScript, icon: typescript}
+    - {name: JavaScript, icon: javascript}
+    - {name: Java, icon: openjdk}
+    - {name: Spring Boot, icon: springboot}
+    - {name: Node.js, icon: nodedotjs}
+    - {name: GraphQL, icon: graphql}
+    - {name: Playwright, icon: playwright}
+
+# Inner wall first.
+walls:
+  - name: Wall Sina
+    holds: Languages
+    tools:
+      - {name: JavaScript, icon: javascript}
+      - {name: TypeScript, icon: typescript}
+      - {name: Java, icon: openjdk}
+      - {name: Python, icon: python}
+      - {name: SQL, icon: database}
+  - name: Wall Rose
+    holds: Frameworks & data
+    tools:
+      - {name: React, icon: react}
+      - {name: HTML5, icon: html5}
+      - {name: CSS, icon: css}
+      - {name: Ant Design, icon: antdesign}
+      - {name: Node.js, icon: nodedotjs}
+      - {name: GraphQL, icon: graphql}
+      - {name: Spring Boot, icon: springboot}
+      - {name: RabbitMQ, icon: rabbitmq}
+      - {name: MongoDB, icon: mongodb}
+      - {name: MySQL, icon: mysql}
+  - name: Wall Maria
+    holds: Tools & ops
+    tools:
+      - {name: Playwright, icon: playwright}
+      - {name: Bruno, icon: bruno}
+      - {name: Postman, icon: postman}
+      - {name: Figma, icon: figma}
+      - {name: Git, icon: git}
+      - {name: GitHub, icon: github}
+      - {name: Bitbucket, icon: bitbucket}
+      - {name: Jira, icon: jira}
+      - {name: Docker, icon: docker}
+      - {name: Actions, icon: githubactions}
+      - {name: Vercel, icon: vercel}
+
+expeditions:
+  title: Expeditions outside the walls
+  subtitle: "Adithi Thoradeniya · 4 expeditions"
+  log:   # README links each row; TRACE has no public repo
+    - {number: 57, title: TRACE, stack: "Python · PyTorch · FastAPI", status: classified}
+    - {number: 56, title: FontDetective, stack: "Chrome extension · CDP · JavaScript", status: returned}
+    - {number: 55, title: bun-test-gen, stack: "TypeScript · Bun · AST", status: returned}
+    - {number: 54, title: Dressify, stack: "Node.js · Express · MongoDB", status: returned}
+
+tickets:
+  - {id: linkedin, title: LinkedIn, detail: /adithi-thoradeniya}
+  - {id: email, title: Email, detail: send a raven}
+  - {id: portfolio, title: Portfolio, detail: survey the territory}

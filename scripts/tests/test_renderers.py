@@ -85,8 +85,8 @@ def test_breach_blinks_and_can_be_stilled():
 def test_expedition_header_and_rows():
     header = render_header("Expeditions outside the walls", "Adithi Thoradeniya · 4 expeditions", T)
     assert "EXPEDITIONS OUTSIDE THE WALLS" in _all_text(header)
-    returned = render_row({"no": 56, "title": "FontDetective", "stack": "Chrome · CDP", "status": "returned"}, T)
-    classified = render_row({"no": 57, "title": "TRACE", "stack": "Python · PyTorch", "status": "classified"}, T)
+    returned = render_row({"number": 56, "title": "FontDetective", "stack": "Chrome · CDP", "status": "returned"}, T)
+    classified = render_row({"number": 57, "title": "TRACE", "stack": "Python · PyTorch", "status": "classified"}, T)
     assert "No.56" in _all_text(returned) and "RETURNED" in _all_text(returned)
     assert "CLASSIFIED" in _all_text(classified)
     assert "stroke-dasharray" in classified and "stroke-dasharray" not in returned

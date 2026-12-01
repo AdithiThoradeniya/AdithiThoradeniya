@@ -5,9 +5,9 @@ from typing import List, Tuple
 
 from .svg import document, num
 
-WIDTH, HEIGHT = 860, 150
-WALL_TOP = 96
-HEAD_CX, HEAD_CY, HEAD_R = 430.0, 112.0, 74.0
+WIDTH, HEIGHT = 860, 160
+WALL_TOP = 104
+HEAD_CX, HEAD_CY, HEAD_R = 430.0, 150.0, 128.0
 
 STYLE = (
     ".eye{transform-box:fill-box;transform-origin:center;animation:blink 5s infinite}"
@@ -36,32 +36,32 @@ def render_breach(theme) -> str:
         while x <= HEAD_CX + HEAD_R:
             if (x - HEAD_CX) ** 2 + (y - HEAD_CY) ** 2 <= HEAD_R ** 2:
                 head.append((x, y))
-            x += 6
-        y += 5
+            x += 5
+        y += 4
         row += 1
     parts.append(f'<path d="{_dots(head)}" stroke="{theme.ink}" stroke-opacity=".55" stroke-width="2.2" '
                  f'stroke-linecap="round" fill="none"/>')
 
     # brow ridge and eyes (sockets in cream, pupils in ink)
     for side in (-1, 1):
-        ex = HEAD_CX + side * 26
-        parts.append(f'<path d="M{num(ex - 17)} {num(66 - side * 0)}Q{num(ex)} 56 {num(ex + 17)} 66" '
-                     f'stroke="{theme.ink}" stroke-width="4" stroke-linecap="round" fill="none"/>')
-        parts.append(f'<g class="eye"><ellipse cx="{num(ex)}" cy="78" rx="14" ry="9" fill="{theme.bg}" '
-                     f'stroke="{theme.ink}" stroke-width="2"/>'
-                     f'<circle cx="{num(ex + side * -3)}" cy="79" r="4.5" fill="{theme.ink}"/></g>')
+        ex = HEAD_CX + side * 40
+        parts.append(f'<path d="M{num(ex - 26)} 66Q{num(ex - side * 6)} 50 {num(ex + 26)} 64" '
+                     f'stroke="{theme.ink}" stroke-width="5" stroke-linecap="round" fill="none"/>')
+        parts.append(f'<g class="eye"><ellipse cx="{num(ex)}" cy="82" rx="21" ry="12" fill="{theme.bg}" '
+                     f'stroke="{theme.ink}" stroke-width="2.4"/>'
+                     f'<circle cx="{num(ex - side * 5)}" cy="83" r="6.5" fill="{theme.ink}"/></g>')
 
     # fingers gripping the top of the wall
-    for hand_x in (HEAD_CX - 128, HEAD_CX + 104):
+    for hand_x in (HEAD_CX - 196, HEAD_CX + 152):
         for f in range(4):
-            parts.append(f'<rect x="{num(hand_x + f * 7)}" y="{WALL_TOP - 9}" width="6" height="14" rx="3" '
-                         f'fill="{theme.bg}" stroke="{theme.ink}" stroke-width="1.6"/>')
+            parts.append(f'<rect x="{num(hand_x + f * 11)}" y="{WALL_TOP - 14}" width="10" height="24" rx="5" '
+                         f'fill="{theme.bg}" stroke="{theme.ink}" stroke-width="2"/>')
 
     # the wall: staggered rows of brick dashes
     for i, y in enumerate(range(WALL_TOP + 4, HEIGHT, 9)):
         offset = 0 if i % 2 == 0 else 9
         parts.append(f'<line x1="{-offset}" y1="{y}" x2="{WIDTH}" y2="{y}" stroke="{theme.ink}" '
-                     f'stroke-opacity=".5" stroke-width="3" stroke-dasharray="14 4"/>')
+                     f'stroke-opacity=".35" stroke-width="2.4" stroke-dasharray="16 4"/>')
     parts.append(f'<line x1="0" y1="{WALL_TOP}" x2="{WIDTH}" y2="{WALL_TOP}" stroke="{theme.ink}" stroke-width="2"/>')
     parts.append("</g>")
     return document(WIDTH, HEIGHT, "".join(parts),

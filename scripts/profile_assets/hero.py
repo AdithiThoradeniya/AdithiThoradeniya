@@ -98,7 +98,7 @@ def render_hero(card: Dict, grid: np.ndarray, tip: Tuple[int, int], icons: Dict[
         delay = f"animation-delay:{num(start + i * 0.25)}s"
         parts.append(draw_player(icons.get(tool.get("icon", "")), tool.get("mono", tool["name"][:2]),
                                  cx, cy, LOGO, theme, cls="rise", style=delay))
-        parts.append(text(cx, ty + 20, tool["name"], size=9, fill=theme.muted, anchor="middle"))
+        parts.append(text(cx, ty + 20, tool["name"], size=8, fill=theme.muted, anchor="middle"))
 
     # title block, bottom right
     right = WIDTH - EDGE

@@ -27,7 +27,7 @@ def render_header(title: str, subtitle: str, theme) -> str:
 
 
 def render_row(exp: Dict, theme) -> str:
-    """exp = {no, title, stack, status}; status 'classified' draws a dashed brown stamp."""
+    """exp = {number, title, stack, status}; status 'classified' draws a dashed brown stamp."""
     mid = ROW_H / 2
     classified = exp["status"] == "classified"
     colour = theme.accent if classified else theme.ink
@@ -35,7 +35,7 @@ def render_row(exp: Dict, theme) -> str:
     parts: List[str] = [
         f'<rect x="1" y="3" width="{WIDTH - 2}" height="{ROW_H - 6}" rx="10" fill="{theme.surface}" '
         f'stroke="{theme.ink}" stroke-opacity=".35"/>',
-        text(COL_NO, mid + 5, f"No.{exp['no']}", size=13, fill=theme.muted, weight="700"),
+        text(COL_NO, mid + 5, f"No.{exp['number']}", size=13, fill=theme.muted, weight="700"),
         text(COL_TITLE, mid + 6, exp["title"], size=17, fill=theme.ink, weight="800"),
         text(COL_STACK, mid + 5, exp["stack"], size=13, fill=theme.text),
     ]
@@ -49,5 +49,5 @@ def render_row(exp: Dict, theme) -> str:
         + text(sx + stamp_w / 2, mid + 5, label, size=12, fill=colour, weight="800", anchor="middle", spacing=2)
         + "</g>"
     )
-    title = f"Expedition No.{exp['no']}: {exp['title']} ({exp['status']})"
+    title = f"Expedition No.{exp['number']}: {exp['title']} ({exp['status']})"
     return document(WIDTH, ROW_H, "".join(parts), title=title)
