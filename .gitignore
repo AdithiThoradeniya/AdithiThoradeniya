@@ -5,3 +5,7 @@ __pycache__/
 # show stills and cut-outs: used to build assets/hero.svg, never published
 assets/src/
 *.pdf
+
+# working notes: kept on disk, not published
+MASTER_PROMPT.md
+docs/
