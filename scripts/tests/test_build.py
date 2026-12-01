@@ -6,8 +6,16 @@ import yaml
 from build import build
 
 REPO = Path(__file__).resolve().parents[2]
-EXPECTED = ["hero", "box", "purify", "cases-header", "case-1", "case-2", "case-3", "case-4",
-            "ticket-linkedin", "ticket-email", "ticket-portfolio"]
+EXPECTED = (
+    ["bio", "stack", "figure"]
+    + [f"work-{n}" for n in range(1, 5)]
+    + [f"work-{n}-dark" for n in range(1, 5)]
+    + ["contact-email", "contact-linkedin", "contact-portfolio"]
+)
+
+
+def _profile():
+    return yaml.safe_load((REPO / "profile.yml").read_text(encoding="utf-8"))
 
 
 def _fixture_repo(tmp_path):
@@ -28,10 +36,34 @@ def test_build_is_deterministic(tmp_path):
     assert first == second
 
 
+def test_committed_assets_match_a_fresh_build(tmp_path):
+    """assets/ must not drift from profile.yml."""
+    for built in build(_fixture_repo(tmp_path)):
+        assert (REPO / "assets" / built.name).read_bytes() == built.read_bytes(), built.name
+
+
+def test_each_project_row_has_a_dark_twin(tmp_path):
+    names = {p.name for p in build(_fixture_repo(tmp_path))}
+    for n in range(1, 5):
+        assert f"work-{n}.svg" in names and f"work-{n}-dark.svg" in names
+
+
 def test_every_icon_slug_in_profile_is_vendored():
-    profile = yaml.safe_load((REPO / "profile.yml").read_text(encoding="utf-8"))
-    tools = profile["hero"]["horizon"] + [t for tier in profile["box"] for t in tier["tools"]]
-    for t in tools:
-        assert ("icon" in t) != ("mono" in t), t
-        if "icon" in t:
-            assert (REPO / "assets" / "icons" / f"{t['icon']}.svg").exists(), t["icon"]
+    for tier in _profile()["stack"]:
+        for t in tier["tools"]:
+            assert ("icon" in t) != ("mono" in t), t
+            if "icon" in t:
+                assert (REPO / "assets" / "icons" / f"{t['icon']}.svg").exists(), t["icon"]
+
+
+def test_every_project_row_is_complete():
+    for item in _profile()["work"]:
+        assert set(item) == {"title", "blurb", "stack", "status"}, item
+        assert len(item["blurb"]) <= 90, item["title"]  # longer and it runs under the pill
+
+
+def test_every_contact_pill_is_linked_from_the_readme():
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    for item in _profile()["contact"]:
+        assert f"assets/contact-{item['id']}.svg" in readme, item["id"]
+        assert item["href"] in readme, item["href"]

@@ -12,19 +12,20 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from profile_assets.box import render_box  # noqa: E402
-from profile_assets.cases import render_header, render_row  # noqa: E402
-from profile_assets.hero import render_hero  # noqa: E402
+from profile_assets.bio import render_bio  # noqa: E402
+from profile_assets.contact import common_width, render_pill  # noqa: E402
+from profile_assets.figure import render_figure  # noqa: E402
 from profile_assets.icons import load_icon_paths  # noqa: E402
-from profile_assets.purify import render_purify  # noqa: E402
-from profile_assets.theme import PARIS_NIGHT as THEME  # noqa: E402
-from profile_assets.tickets import render_ticket  # noqa: E402
+from profile_assets.stack import render_stack  # noqa: E402
+from profile_assets.theme import DARK, LIGHT  # noqa: E402
+from profile_assets.work import render_row  # noqa: E402
 
 
 def build(root: Path) -> List[Path]:
     profile = yaml.safe_load((root / "profile.yml").read_text(encoding="utf-8"))
     icons = load_icon_paths(root / "assets" / "icons")
     out_dir = root / "assets"
+    out_dir.mkdir(parents=True, exist_ok=True)
     written: List[Path] = []
 
     def write(name: str, svg: str) -> None:
@@ -32,15 +33,16 @@ def build(root: Path) -> List[Path]:
         path.write_text(svg, encoding="utf-8")
         written.append(path)
 
-    write("hero.svg", render_hero(profile["hero"], icons, THEME))
-    write("box.svg", render_box(profile["box"], icons, THEME))
-    write("purify.svg", render_purify(THEME))
-    cases = profile["cases"]
-    write("cases-header.svg", render_header(cases["title"], cases["subtitle"], THEME))
-    for n, case in enumerate(cases["log"], start=1):
-        write(f"case-{n}.svg", render_row(case, THEME))
-    for ticket in profile["tickets"]:
-        write(f"ticket-{ticket['id']}.svg", render_ticket(ticket, THEME))
+    write("bio.svg", render_bio(profile["bio"], LIGHT))
+    write("stack.svg", render_stack(profile["stack"], icons, LIGHT))
+    # Only the project rows get a second version; the rest stay light in both modes.
+    for n, item in enumerate(profile["work"], start=1):
+        write(f"work-{n}.svg", render_row(item, LIGHT))
+        write(f"work-{n}-dark.svg", render_row(item, DARK))
+    wide = common_width(profile["contact"])
+    for item in profile["contact"]:
+        write(f"contact-{item['id']}.svg", render_pill(item, LIGHT, wide))
+    write("figure.svg", render_figure(int(profile["figure"]["width"]), LIGHT.figure))
     return written
 
 

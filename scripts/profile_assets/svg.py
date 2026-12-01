@@ -42,11 +42,24 @@ def text(x: float, y: float, value: str, *, size: float, fill: str, weight: str 
     return f"<text {' '.join(attrs)}>{esc(value)}</text>"
 
 
-def document(width: int, height: int, body: str, *, title: str, style: str = "") -> str:
+def document(width: int, height: int, body: str, *, title: str = "", style: str = "",
+             decorative: bool = False, view_box: str = "") -> str:
+    """Wrap `body` in an SVG root.
+
+    `decorative=True` marks the image as presentational (no accessible name), which is
+    what a purely ornamental mark wants; the README then references it with alt="".
+    `view_box` overrides the default "0 0 width height", for art that needs a margin.
+    """
     style_block = f"<style>{style}</style>" if style else ""
+    if decorative:
+        label = 'aria-hidden="true"'
+        title_block = ""
+    else:
+        label = f'role="img" aria-label="{esc(title)}"'
+        title_block = f"<title>{esc(title)}</title>"
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
-        f'viewBox="0 0 {width} {height}" role="img" aria-label="{esc(title)}" '
+        f'viewBox="{view_box or f"0 0 {width} {height}"}" {label} '
         f'font-family="{esc(FONT)}">'
-        f"<title>{esc(title)}</title>{style_block}{body}</svg>\n"
+        f"{title_block}{style_block}{body}</svg>\n"
     )

@@ -36,3 +36,14 @@ def test_no_show_stills_or_cv_tracked():
     tracked = _tracked()
     assert not [f for f in tracked if f.startswith("assets/src/")]
     assert not [f for f in tracked if f.lower().endswith((".pdf", ".jpg", ".jpeg", ".png"))]
+
+
+def test_every_heading_has_a_contents_link():
+    """The row of links under the intro must match the headings it points at."""
+    readme = (REPO / "README.md").read_text(encoding="utf-8")
+    headings = re.findall(r"^### (.+)$", readme, re.M)
+    assert headings, "no sections found"
+    for heading in headings:
+        anchor = "#" + re.sub(r"[^a-z0-9 ]", "", heading.lower()).replace(" ", "-")
+        assert f'href="{anchor}"' in readme, heading
+        assert f">{heading}</a>" in readme, heading
