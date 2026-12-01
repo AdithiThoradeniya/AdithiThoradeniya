@@ -1,38 +1,47 @@
-"""Draw a player: a Simple Icons logo if vendored, otherwise a monogram medallion."""
+"""Load vendored logo SVGs and draw one: the logo if vendored, otherwise a monogram medallion."""
 from __future__ import annotations
 
 import re
 from pathlib import Path
-from typing import Dict, Optional
+from typing import Dict, NamedTuple, Optional
 
 from .svg import esc, num
 from .theme import Theme
 
-ICON_VIEWBOX = 24.0  # Simple Icons are all 24x24
 _PATH_RE = re.compile(r'<path[^>]*\sd="([^"]+)"')
+_VIEWBOX_RE = re.compile(r'viewBox="0 0 ([\d.]+) [\d.]+"')
 
 
-def load_icon_paths(icon_dir: Path) -> Dict[str, str]:
-    """Map slug -> path data for every <slug>.svg in icon_dir (all of an icon's paths, joined)."""
+class Icon(NamedTuple):
+    d: str        # every <path d> in the file, joined
+    box: float    # viewBox width (Simple Icons 24, Devicon 128)
+
+
+def load_icon_paths(icon_dir: Path) -> Dict[str, Icon]:
+    """Map slug -> Icon for every <slug>.svg in icon_dir."""
     out = {}
     for f in sorted(icon_dir.glob("*.svg")):
-        paths = _PATH_RE.findall(f.read_text())
+        src = f.read_text(encoding="utf-8")
+        paths = _PATH_RE.findall(src)
         if paths:
-            out[f.stem] = "".join(paths)
+            box = _VIEWBOX_RE.search(src)
+            out[f.stem] = Icon("".join(paths), float(box.group(1)) if box else 24.0)
     return out
 
 
-def draw_player(icon_d: Optional[str], mono: str, cx: float, cy: float, size: float, theme: Theme) -> str:
+def draw_player(icon: Optional[Icon], mono: str, cx: float, cy: float, size: float, theme: Theme,
+                cls: str = "", style: str = "") -> str:
     """Logo (or monogram) centred on (cx, cy), size px square, in the ink colour."""
-    if icon_d:
-        scale = size / ICON_VIEWBOX
+    extra = (f' class="{cls}"' if cls else "") + (f' style="{style}"' if style else "")
+    if icon:
+        scale = size / icon.box
         return (
-            f'<path transform="translate({num(cx - size / 2)} {num(cy - size / 2)}) scale({num(scale)})" '
-            f'd="{icon_d}" fill="{theme.ink}"/>'
+            f'<g{extra}><path transform="translate({num(cx - size / 2)} {num(cy - size / 2)}) scale({num(scale)})" '
+            f'd="{icon.d}" fill="{theme.ink}"/></g>'
         )
     r = size / 2
     return (
-        f'<circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r - 1)}" fill="none" stroke="{theme.ink}" stroke-width="2"/>'
-        f'<text x="{num(cx)}" y="{num(cy + size * 0.16)}" font-size="{num(size * 0.42)}" font-weight="700" '
-        f'text-anchor="middle" fill="{theme.ink}">{esc(mono)}</text>'
+        f'<g{extra}><circle cx="{num(cx)}" cy="{num(cy)}" r="{num(r - 1)}" fill="none" stroke="{theme.ink}" '
+        f'stroke-width="2"/><text x="{num(cx)}" y="{num(cy + size * 0.16)}" font-size="{num(size * 0.42)}" '
+        f'font-weight="700" text-anchor="middle" fill="{theme.ink}">{esc(mono)}</text></g>'
     )
