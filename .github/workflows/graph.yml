@@ -16,13 +16,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
 
-      - uses: Platane/snk@v3
+      # svg-only runs on the runner itself. The default Docker action writes dist/ as
+      # root, which the butterfly step below then cannot overwrite.
+      - uses: Platane/snk/svg-only@v3
         with:
           github_user_name: ${{ github.repository_owner }}
           # Light: near-white cells shading to blue, green butterfly.
