@@ -1,7 +1,7 @@
 import re
 import xml.etree.ElementTree as ET
 
-from profile_assets.bio import render_bio
+from profile_assets.banner import ROWS, render_banner
 from profile_assets.contact import common_width, pill_width, render_pill
 from profile_assets.figure import load_grid, render_figure
 from profile_assets.icons import Icon
@@ -23,11 +23,12 @@ ROW = {
     "stack": "JavaScript · CDP",
     "status": "shipped",
 }
-POINTS = [
-    {"label": "Name", "value": "Adithi Thoradeniya"},
-    {"label": "Based in", "value": "Somewhere"},
-    {"label": "Focus", "value": "Full stack"},
-]
+BANNER = {
+    "name": "Adithi Thoradeniya",
+    "tagline": "Computer Science undergraduate",
+    "details": ["Somewhere", "Full stack"],
+    "email": "someone@example.com",
+}
 
 
 def _text(svg):
@@ -64,9 +65,9 @@ def test_stack_board_carries_no_heading_of_its_own():
 
 
 def test_stack_board_is_as_wide_as_every_other_panel():
-    from profile_assets.bio import WIDTH as BIO_W
+    from profile_assets.banner import WIDTH as BANNER_W
     from profile_assets.work import WIDTH as WORK_W
-    assert int(ET.fromstring(render_stack(TIERS, ICONS, LIGHT)).get("width")) == BIO_W == WORK_W
+    assert int(ET.fromstring(render_stack(TIERS, ICONS, LIGHT)).get("width")) == BANNER_W == WORK_W
 
 
 def test_stack_places_every_logo_inside_its_wall():
@@ -96,32 +97,44 @@ def test_stack_alt_text_lists_the_whole_stack():
     assert alt.startswith("Stack:") and "Languages: A, B" in alt
 
 
-# --- bio -------------------------------------------------------------------
+# --- banner ----------------------------------------------------------------
 
-def test_bio_is_a_dark_banner_of_points():
-    svg = render_bio(POINTS, LIGHT)
-    ET.fromstring(svg)
-    for colour in (LIGHT.banner.top, LIGHT.banner.bottom, LIGHT.banner.label,
-                   LIGHT.banner.value):
-        assert colour in svg
-    assert "<linearGradient" in svg
+def test_banner_carries_the_name_tagline_details_and_email():
+    svg = render_banner(BANNER, LIGHT)
     content = _text(svg)
-    for point in POINTS:
-        assert point["label"].upper() in content and point["value"] in content
+    assert "ADITHI THORADENIYA" in content
+    assert "COMPUTER SCIENCE UNDERGRADUATE" in content
+    for item in BANNER["details"] + [BANNER["email"]]:
+        assert item in content
+    alt = _title(svg)
+    assert alt.startswith("Adithi Thoradeniya.") and BANNER["email"] in alt
 
 
-def test_bio_has_one_bullet_per_point_and_nothing_else_behind_the_text():
-    svg = render_bio(POINTS, LIGHT)
-    bullet = f'r="3.2" fill="{LIGHT.banner.bullet}"'
-    assert svg.count(bullet) == len(POINTS)
-    assert svg.count("<circle") == len(POINTS)   # the bullets are the only circles
-    assert "<path" not in svg                    # no network, no texture
+def test_banner_is_dark_in_the_shared_palette():
+    svg = render_banner(BANNER, LIGHT)
+    for colour in (LIGHT.banner.night, LIGHT.banner.top, LIGHT.banner.bottom,
+                   LIGHT.banner.label, LIGHT.banner.value):
+        assert colour in svg
 
 
-def test_bio_grows_a_row_at_a_time_in_two_columns():
-    two = int(ET.fromstring(render_bio(POINTS[:2], LIGHT)).get("height"))
-    six = int(ET.fromstring(render_bio(POINTS * 2, LIGHT)).get("height"))
-    assert six > two
+def test_banner_waves_loop_seamlessly_and_respect_reduced_motion():
+    svg = render_banner(BANNER, LIGHT)
+    for k in range(ROWS):
+        # Each row slides by exactly its own wavelength per loop.
+        shift = float(re.search(r"@keyframes bw%d\{to\{transform:translateX\(-([\d.]+)px" % k,
+                                svg).group(1))
+        path = re.search(r'<g class="bw%d"><path d="([^"]+)"' % k, svg).group(1)
+        xs = [float(x) for x in re.findall(r"M([\d.]+) ", path)]
+        pitch = xs[1] - xs[0]
+        assert abs(shift / pitch - round(shift / pitch)) < 0.02
+        assert xs[-1] >= shift   # drawn at least one wavelength past the left edge
+    assert "prefers-reduced-motion" in svg
+
+
+def test_banner_without_optional_lines_still_renders():
+    svg = render_banner({"name": "A B", "tagline": "C"}, LIGHT)
+    ET.fromstring(svg)
+    assert "M.8 1 6 5 11.2 1" not in svg   # no email, so no envelope
 
 
 # --- contact ---------------------------------------------------------------

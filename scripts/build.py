@@ -12,7 +12,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from profile_assets.bio import render_bio  # noqa: E402
+from profile_assets.banner import render_banner  # noqa: E402
 from profile_assets.contact import common_width, render_pill  # noqa: E402
 from profile_assets.figure import render_figure  # noqa: E402
 from profile_assets.icons import load_icon_paths  # noqa: E402
@@ -33,7 +33,7 @@ def build(root: Path) -> List[Path]:
         path.write_text(svg, encoding="utf-8")
         written.append(path)
 
-    write("bio.svg", render_bio(profile["bio"], LIGHT))
+    write("banner.svg", render_banner(profile["banner"], LIGHT))
     write("stack.svg", render_stack(profile["stack"], icons, LIGHT))
     # Only the project rows get a second version; the rest stay light in both modes.
     for n, item in enumerate(profile["work"], start=1):

@@ -4,11 +4,13 @@
 # Nothing in here is a heading the reader sees. The README writes its own headings in
 # plain words; the walls, the chips and the figure are where the theme lives.
 
-bio:
-  - {label: Name, value: Adithi Thoradeniya}
-  - {label: Studying, value: "BSc (Hons) in Computer Science at IIT"}
-  - {label: Based in, value: "Sri Lanka"}
-  - {label: Focus, value: Full stack web and developer tooling}
+banner:
+  name: Adithi Thoradeniya
+  tagline: Computer Science undergraduate
+  details:
+    - "BSc (Hons) at IIT · Sri Lanka"
+    - Full stack web and developer tooling
+  email: adithithoradeniya@gmail.com
 
 # Inner wall first.
 stack:

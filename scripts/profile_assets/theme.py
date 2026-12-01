@@ -27,8 +27,9 @@ SAGE_PALE = "#8CA59E"   # sage, lifted further: secondary text on night
 @dataclass(frozen=True)
 class Banner:
     """The dark panel at the top."""
-    top: str      # gradient start
-    bottom: str   # gradient end
+    night: str    # gradient start, behind the sea
+    top: str      # gradient middle
+    bottom: str   # gradient end, behind the name
     label: str
     value: str
     bullet: str
@@ -59,7 +60,7 @@ class Theme:
     banner: Banner
 
 
-_BANNER = Banner(top=TEAL, bottom="#2A4A46", label=PAPER_DIM, value=PAPER, bullet=PAPER)
+_BANNER = Banner(night=NIGHT, top=TEAL, bottom="#2A4A46", label=PAPER_DIM, value=PAPER, bullet=PAPER)
 
 _PILL = Pill(fill=SAGE, line="#354B47", label=PAPER_DIM, value=PAPER)
 

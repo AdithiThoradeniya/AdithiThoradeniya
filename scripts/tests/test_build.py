@@ -7,7 +7,7 @@ from build import build
 
 REPO = Path(__file__).resolve().parents[2]
 EXPECTED = (
-    ["bio", "stack", "figure"]
+    ["banner", "stack", "figure"]
     + [f"work-{n}" for n in range(1, 5)]
     + [f"work-{n}-dark" for n in range(1, 5)]
     + ["contact-email", "contact-linkedin", "contact-portfolio"]

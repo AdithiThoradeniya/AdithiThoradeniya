@@ -1,7 +1,5 @@
-# Adithi Thoradeniya
-
 <p align="center">
-  <img alt="Name: Adithi Thoradeniya. Studying: BSc (Hons) in Computer Science at IIT. Based in: Sri Lanka. Focus: full stack web and developer tooling." src="assets/bio.svg" width="100%">
+  <img alt="Adithi Thoradeniya. Computer Science undergraduate, BSc (Hons) at IIT, Sri Lanka. Full stack web and developer tooling." src="assets/banner.svg" width="100%">
 </p>
 
 ### Overview
