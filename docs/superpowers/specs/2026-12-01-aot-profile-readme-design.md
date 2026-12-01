@@ -198,8 +198,9 @@ pytest, written before each unit:
   synthetic cut-out fixture, and a missing cut-out fails with a clear message. Every `icon` slug in
   `profile.yml` exists in `assets/icons/`.
 - `test_content.py`: no em dash (U+2014) in `README.md`, `profile.yml` or any `assets/*.svg`. No
-  Sri Lankan country code and no phone-number pattern (7 or more digits in a row, allowing spaces)
-  in those same files. No file under `assets/src/` is
+  phone number in `README.md`, `profile.yml` or any SVG `<text>`/`<title>` content (path data is
+  not checked): fails on the string `+94` or the regex `\b0?7\d[ -]?\d{3}[ -]?\d{4}\b` (Sri Lankan
+  mobile format). No file under `assets/src/` is
   tracked by git, and no PDF is tracked.
 
 Manual checks before calling it done:
