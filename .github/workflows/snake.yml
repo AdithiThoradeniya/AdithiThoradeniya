@@ -16,9 +16,11 @@ jobs:
       - uses: Platane/snk@v3
         with:
           github_user_name: ${{ github.repository_owner }}
-          # Survey Corps: cream grid shading to forest green, leather-brown snake
+          # Survey Corps. Light: cream grid shading to forest green, leather-brown snake.
+          # Dark: near-black green grid shading up to sage, tan snake (cream cells glare on dark mode).
           outputs: |
             dist/snake.svg?palette=github-light&color_snake=#6b4a2b&color_dots=#e8dfc8,#b9c6aa,#86a083,#557460,#2f4a3a
+            dist/snake-dark.svg?palette=github-dark&color_snake=#c9a27a&color_dots=#1a221e,#2f4a3a,#4d6e58,#7f9a80,#b9c6aa
 
       - uses: crazy-max/ghaction-github-pages@v5
         with:

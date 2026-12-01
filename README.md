@@ -34,5 +34,8 @@
 </p>
 
 <p align="center">
-  <img alt="Contribution graph being eaten by a leather-brown snake" src="https://raw.githubusercontent.com/AdithiThoradeniya/AdithiThoradeniya/output/snake.svg" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/AdithiThoradeniya/AdithiThoradeniya/output/snake-dark.svg">
+    <img alt="Contribution graph being eaten by a leather-brown snake" src="https://raw.githubusercontent.com/AdithiThoradeniya/AdithiThoradeniya/output/snake.svg" width="100%">
+  </picture>
 </p>
