@@ -24,7 +24,8 @@ def text_width(value: str, size: float) -> float:
 
 
 def text(x: float, y: float, value: str, *, size: float, fill: str, weight: str = "",
-         anchor: str = "", spacing: float = 0, cls: str = "", delay: float = -1) -> str:
+         anchor: str = "", spacing: float = 0, cls: str = "", delay: float = -1,
+         italic: bool = False) -> str:
     attrs = [f'x="{num(x)}"', f'y="{num(y)}"', f'font-size="{num(size)}"', f'fill="{fill}"']
     if weight:
         attrs.append(f'font-weight="{weight}"')
@@ -32,6 +33,8 @@ def text(x: float, y: float, value: str, *, size: float, fill: str, weight: str 
         attrs.append(f'text-anchor="{anchor}"')
     if spacing:
         attrs.append(f'letter-spacing="{num(spacing)}"')
+    if italic:
+        attrs.append('font-style="italic"')
     if cls:
         attrs.append(f'class="{cls}"')
     if delay >= 0:
