@@ -2,16 +2,9 @@
 # icon = file stem in assets/icons/; mono = monogram when there is no logo.
 
 hero:
-  # eren-cutout.png = ~/Downloads/eren.jpg cut out with macOS Vision, cropped to the subject
-  # (74, 22, 369, 414), then ImageOps.autocontrast(cutoff=1). Gitignored: only the dots are published.
-  portrait: assets/src/eren-cutout.png
-  cols: 50          # braille cells across
-  rows: 32          # braille cells down
-  gamma: 2.6        # >1 thins the dots, <1 fills them in
-  outline: true     # without it the light-skinned arm vanishes on cream
   title: Adithi Thoradeniya
-  role: "Software engineer · Scout Regiment, Full-stack Division"
-  caption: '"Beyond the stack are... more frameworks."'
+  role: "Software engineer · full-stack bug purifier"
+  caption: '"Bye bye, little bugs!"'
   horizon:
     - {name: React, icon: react}
     - {name: TypeScript, icon: typescript}
@@ -22,18 +15,16 @@ hero:
     - {name: GraphQL, icon: graphql}
     - {name: Playwright, icon: playwright}
 
-# Inner wall first.
-walls:
-  - name: Wall Sina
-    holds: Languages
+# The Miracle Box: inner tier first.
+box:
+  - name: Languages
     tools:
       - {name: JavaScript, icon: javascript}
       - {name: TypeScript, icon: typescript}
       - {name: Java, icon: openjdk}
       - {name: Python, icon: python}
       - {name: SQL, icon: database}
-  - name: Wall Rose
-    holds: Frameworks & data
+  - name: Frameworks & data
     tools:
       - {name: React, icon: react}
       - {name: HTML5, icon: html5}
@@ -45,8 +36,7 @@ walls:
       - {name: RabbitMQ, icon: rabbitmq}
       - {name: MongoDB, icon: mongodb}
       - {name: MySQL, icon: mysql}
-  - name: Wall Maria
-    holds: Tools & ops
+  - name: Tools & ops
     tools:
       - {name: Playwright, icon: playwright}
       - {name: Bruno, icon: bruno}
@@ -60,16 +50,16 @@ walls:
       - {name: Actions, icon: githubactions}
       - {name: Vercel, icon: vercel}
 
-expeditions:
-  title: Expeditions outside the walls
-  subtitle: "Adithi Thoradeniya · 4 expeditions"
+cases:
+  title: Akuma case files
+  subtitle: "Adithi Thoradeniya · 4 cases"
   log:   # README links each row; TRACE has no public repo
-    - {number: 57, title: TRACE, stack: "Python · PyTorch · FastAPI", status: classified}
-    - {number: 56, title: FontDetective, stack: "Chrome extension · CDP · JavaScript", status: returned}
-    - {number: 55, title: bun-test-gen, stack: "TypeScript · Bun · AST", status: returned}
-    - {number: 54, title: Dressify, stack: "Node.js · Express · MongoDB", status: returned}
+    - {number: 4, title: TRACE, stack: "Python · PyTorch · FastAPI", status: in progress}
+    - {number: 3, title: FontDetective, stack: "Chrome extension · CDP · JavaScript", status: purified}
+    - {number: 2, title: bun-test-gen, stack: "TypeScript · Bun · AST", status: purified}
+    - {number: 1, title: Dressify, stack: "Node.js · Express · MongoDB", status: purified}
 
 tickets:
   - {id: linkedin, title: LinkedIn, detail: /adithi-thoradeniya}
-  - {id: email, title: Email, detail: send a raven}
-  - {id: portfolio, title: Portfolio, detail: survey the territory}
+  - {id: email, title: Email, detail: send a yo-yo call}
+  - {id: portfolio, title: Portfolio, detail: tour the rooftops}

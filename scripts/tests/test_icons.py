@@ -1,5 +1,5 @@
 from profile_assets.icons import Icon, draw_player, load_icon_paths
-from profile_assets.theme import SURVEY_CORPS
+from profile_assets.theme import PARIS_NIGHT
 
 
 def test_load_reads_viewbox_and_joins_all_paths(tmp_path):
@@ -11,7 +11,7 @@ def test_load_reads_viewbox_and_joins_all_paths(tmp_path):
 
 
 def test_draw_player_scales_by_viewbox_and_falls_back_to_monogram():
-    big = draw_player(Icon("M0 0h9", 128.0), "PW", 50, 50, 32, SURVEY_CORPS)
-    assert "scale(0.25)" in big and SURVEY_CORPS.ink in big
-    mono = draw_player(None, "XG", 10, 10, 24, SURVEY_CORPS)
+    big = draw_player(Icon("M0 0h9", 128.0), "PW", 50, 50, 32, PARIS_NIGHT)
+    assert "scale(0.25)" in big and PARIS_NIGHT.ink in big
+    mono = draw_player(None, "XG", 10, 10, 24, PARIS_NIGHT)
     assert "<circle" in mono and ">XG<" in mono

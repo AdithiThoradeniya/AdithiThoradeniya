@@ -1,26 +1,18 @@
 import shutil
 from pathlib import Path
 
-import pytest
 import yaml
-from PIL import Image
 
 from build import build
 
 REPO = Path(__file__).resolve().parents[2]
-EXPECTED = ["hero", "walls", "breach", "expeditions-header", "expedition-1", "expedition-2",
-            "expedition-3", "expedition-4", "ticket-linkedin", "ticket-email", "ticket-portfolio"]
+EXPECTED = ["hero", "box", "purify", "cases-header", "case-1", "case-2", "case-3", "case-4",
+            "ticket-linkedin", "ticket-email", "ticket-portfolio"]
 
 
-def _fixture_repo(tmp_path, with_portrait=True):
+def _fixture_repo(tmp_path):
     shutil.copy(REPO / "profile.yml", tmp_path / "profile.yml")
     shutil.copytree(REPO / "assets" / "icons", tmp_path / "assets" / "icons")
-    (tmp_path / "assets" / "src").mkdir()
-    if with_portrait:
-        img = Image.new("RGBA", (60, 60), (0, 0, 0, 0))
-        img.paste((60, 50, 40, 255), (0, 20, 30, 60))
-        img.paste((200, 170, 150, 255), (30, 24, 58, 28))   # a pointing arm
-        img.save(tmp_path / "assets" / "src" / "eren-cutout.png")
     return tmp_path
 
 
@@ -36,17 +28,9 @@ def test_build_is_deterministic(tmp_path):
     assert first == second
 
 
-def test_missing_portrait_fails_clearly_and_writes_nothing(tmp_path):
-    root = _fixture_repo(tmp_path, with_portrait=False)
-    with pytest.raises(SystemExit) as err:
-        build(root)
-    assert "eren-cutout.png" in str(err.value)
-    assert not list((root / "assets").glob("*.svg"))
-
-
 def test_every_icon_slug_in_profile_is_vendored():
     profile = yaml.safe_load((REPO / "profile.yml").read_text(encoding="utf-8"))
-    tools = profile["hero"]["horizon"] + [t for w in profile["walls"] for t in w["tools"]]
+    tools = profile["hero"]["horizon"] + [t for tier in profile["box"] for t in tier["tools"]]
     for t in tools:
         assert ("icon" in t) != ("mono" in t), t
         if "icon" in t:
