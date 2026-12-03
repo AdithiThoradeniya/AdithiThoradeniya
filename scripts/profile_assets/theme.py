@@ -17,6 +17,8 @@ SAGE = "#455F5B"
 PAPER = "#F0D6BB"
 BROWN = "#4F4546"
 NIGHT = "#20202A"
+NAVY = "#1E3A6E"        # contact icon circles on the light page
+NAVY_LIFT = "#2A4F8C"   # the same blue, lifted to stand off GitHub's near black
 
 PAPER_DIM = "#C7AE93"   # paper, shaded: labels on teal
 PAPER_SOFT = "#E3CDB4"  # paper, barely shaded: body copy on night
@@ -90,7 +92,7 @@ LIGHT = Theme(
     open_=BROWN,
     rings=(TEAL, SAGE, BROWN),
     tile=Tile(fill="#FBF4EC", edge="#E4D3BF", ink=NIGHT),
-    link=Link(badge=TEAL, glyph=PAPER, label=TEAL, value=BROWN),
+    link=Link(badge=NAVY, glyph=PAPER, label=TEAL, value=BROWN),
     banner=_BANNER,
 )
 
@@ -109,6 +111,6 @@ DARK = Theme(
     open_=PAPER_DIM,
     rings=(TEAL, SAGE, BROWN),
     tile=Tile(fill="#1E2430", edge="#2C3442", ink=PAPER, lift=True),
-    link=Link(badge=PAPER, glyph=TEAL, label=PAPER, value=PAPER_DIM),
+    link=Link(badge=NAVY_LIFT, glyph=PAPER, label=PAPER, value=PAPER_DIM),
     banner=_BANNER,
 )
