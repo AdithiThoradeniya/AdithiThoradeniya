@@ -2,10 +2,10 @@ import re
 import xml.etree.ElementTree as ET
 
 from profile_assets.banner import ROWS, render_banner
-from profile_assets.contact import common_width, pill_width, render_pill
+from profile_assets.contact import link_width, render_link
 from profile_assets.figure import load_grid, render_figure
 from profile_assets.icons import Icon
-from profile_assets.stack import FIRST_R, LOGO, _centre_y, render_stack
+from profile_assets.stack import TILE, per_row, render_stack
 from profile_assets.theme import DARK, LIGHT
 from profile_assets.work import render_row
 
@@ -25,9 +25,8 @@ ROW = {
 }
 BANNER = {
     "name": "Adithi Thoradeniya",
-    "tagline": "Computer Science undergraduate",
-    "details": ["Somewhere", "Full stack"],
-    "email": "someone@example.com",
+    "lines": ["BSc (Hons) in Computer Science", "Some Institute, Somewhere",
+              "affiliated with Another University"],
 }
 
 
@@ -41,27 +40,10 @@ def _title(svg):
 
 # --- stack -----------------------------------------------------------------
 
-def test_stack_draws_one_bare_circle_per_tier():
+def test_stack_is_tiles_only_with_no_heading_or_names():
     svg = render_stack(TIERS, ICONS, LIGHT)
-    ET.fromstring(svg)
-    cy = _centre_y(len(TIERS))
-    assert svg.count(f'<circle cx="430" cy="{cy:g}"') == 3   # three walls, all concentric
-    assert "stroke-dasharray" not in svg                     # no ticks, no crenellations
-
-
-def test_stack_sits_on_a_board_but_nothing_sits_behind_each_logo():
-    """One board for the whole graphic, no chip under any single logo."""
-    svg = render_stack(TIERS, ICONS, LIGHT)
-    assert svg.count("<rect") == 1                           # the board, and only that
-    assert LIGHT.board in svg and LIGHT.board_edge in svg
-    assert svg.count("#ff0000") == 3                         # the three vendored logos
-    assert ">DD<" in svg                                     # and one monogram
-
-
-def test_stack_board_carries_no_heading_of_its_own():
-    """The README owns the heading, so the anchor it generates keeps working."""
-    content = _text(render_stack(TIERS, ICONS, LIGHT))
-    assert "TECH STACK" not in content and "TOOLS" not in content.replace("TOOLS & OPS", "")
+    # The <title>, plus the monogram drawn for the one tool without a logo: no labels.
+    assert _text(svg) == _title(svg) + "DD"
 
 
 def test_stack_board_is_as_wide_as_every_other_panel():
@@ -70,44 +52,39 @@ def test_stack_board_is_as_wide_as_every_other_panel():
     assert int(ET.fromstring(render_stack(TIERS, ICONS, LIGHT)).get("width")) == BANNER_W == WORK_W
 
 
-def test_stack_places_every_logo_inside_its_wall():
-    tier = [{"name": "Languages", "tools": [{"name": "A", "icon": "sq"}]}]
-    svg = render_stack(tier, ICONS, LIGHT)
-    cy = _centre_y(1)
-    x, y = (float(v) for v in re.search(r"translate\(([-\d.]+) ([-\d.]+)\)", svg).groups())
-    centre_y = y + LOGO / 2          # translate is the logo's top left corner
-    assert centre_y > cy - FIRST_R   # below the top of the circle, so inside it
-    assert abs(centre_y - (cy - FIRST_R)) > 10
+def test_stack_draws_one_tile_per_tool_and_wraps_into_rows():
+    svg = render_stack(TIERS, ICONS, LIGHT)
+    assert svg.count(f'width="{TILE - 1}"') == 4
+    many = [{"name": "T", "tools": [{"name": str(i), "icon": "sq"} for i in range(per_row() + 1)]}]
+    one_row = int(ET.fromstring(svg).get("height"))
+    assert int(ET.fromstring(render_stack(many, ICONS, LIGHT)).get("height")) > one_row
 
 
-def test_stack_names_every_tool_and_tier_in_plain_words():
-    content = _text(render_stack(TIERS, ICONS, LIGHT))
-    for name in ("A", "B", "C", "D", "LANGUAGES", "FRAMEWORKS & DATA", "TOOLS & OPS"):
-        assert name in content
-
-
-def test_stack_grows_with_the_number_of_tiers():
-    one = int(ET.fromstring(render_stack(TIERS[:1], ICONS, LIGHT)).get("height"))
-    three = int(ET.fromstring(render_stack(TIERS, ICONS, LIGHT)).get("height"))
-    assert three > one
+def test_stack_dark_version_repaints_only_near_black_logos():
+    dark_logo = {"k": Icon('<path fill="#181616" d="M0 0h24v24H0z"/>', 24.0, 24.0), **ICONS}
+    tiers = [{"name": "T", "tools": [{"name": "K", "icon": "k"}, {"name": "S", "icon": "sq"}]}]
+    light, dark = render_stack(tiers, dark_logo, LIGHT), render_stack(tiers, dark_logo, DARK)
+    assert DARK.tile.fill in dark and LIGHT.tile.fill in light
+    assert "#181616" not in dark and f'fill="{DARK.tile.ink}" d="M0 0h24v24H0z"' in dark
+    assert "#ff0000" in dark                                # brand colours untouched
 
 
 def test_stack_alt_text_lists_the_whole_stack():
     alt = _title(render_stack(TIERS, ICONS, LIGHT))
-    assert alt.startswith("Stack:") and "Languages: A, B" in alt
+    assert alt == "Tech stack: A, B, C, D"
 
 
 # --- banner ----------------------------------------------------------------
 
-def test_banner_carries_the_name_tagline_details_and_email():
+def test_banner_carries_only_the_name_and_degree_lines_in_garamond():
     svg = render_banner(BANNER, LIGHT)
-    content = _text(svg)
-    assert "ADITHI THORADENIYA" in content
-    assert "COMPUTER SCIENCE UNDERGRADUATE" in content
-    for item in BANNER["details"] + [BANNER["email"]]:
-        assert item in content
-    alt = _title(svg)
-    assert alt.startswith("Adithi Thoradeniya.") and BANNER["email"] in alt
+    content = _text(svg).replace(_title(svg), "")
+    assert "Adithi Thoradeniya" in content
+    for line in BANNER["lines"]:
+        assert line in content
+    assert "@" not in content.split("}")[-1]                # no email outside the stylesheet
+    assert "Garamond" in svg
+    assert _title(svg).startswith("Adithi Thoradeniya. BSc (Hons)")
 
 
 def test_banner_is_dark_in_the_shared_palette():
@@ -131,39 +108,34 @@ def test_banner_waves_loop_seamlessly_and_respect_reduced_motion():
     assert "prefers-reduced-motion" in svg
 
 
-def test_banner_without_optional_lines_still_renders():
-    svg = render_banner({"name": "A B", "tagline": "C"}, LIGHT)
-    ET.fromstring(svg)
-    assert "M.8 1 6 5 11.2 1" not in svg   # no email, so no envelope
+def test_banner_without_lines_still_renders():
+    svg = render_banner({"name": "A B"}, LIGHT)
+    assert _title(ET.tostring(ET.fromstring(svg), encoding="unicode")) == "A B. "
 
 
 # --- contact ---------------------------------------------------------------
 
-SHORT = {"id": "a", "label": "Email", "value": "a@b.c"}
-LONG = {"id": "b", "label": "Email", "value": "a-much-longer-address@example.com"}
+SHORT = {"id": "email", "label": "Email", "value": "a@b.c"}
+LONG = {"id": "portfolio", "label": "Portfolio", "value": "a-much-longer-address.example.com"}
 
 
-def test_contact_pill_is_oval_and_sized_to_its_text():
-    assert pill_width(LONG) > pill_width(SHORT)
-    svg = render_pill(SHORT, LIGHT)
-    root = ET.fromstring(svg)
-    assert int(root.get("height")) == 44
-    assert 'rx="21.25"' in svg                              # fully rounded ends
+def test_contact_link_has_no_background_and_is_sized_to_its_text():
+    assert link_width(LONG) > link_width(SHORT)
+    svg = render_link(SHORT, LIGHT)
+    assert "<rect" not in svg.replace('<rect x="-7"', "")   # only the envelope's own outline
     assert _title(svg) == "Email: a@b.c"
+    assert _text(svg) == "Email: a@b.c" + "Email" + "a@b.c"
 
 
-def test_contact_pills_share_one_width_so_they_line_up():
-    wide = common_width([SHORT, LONG])
-    assert wide == pill_width(LONG)
-    for item in (SHORT, LONG):
-        assert int(ET.fromstring(render_pill(item, LIGHT, wide)).get("width")) == wide
+def test_contact_link_has_light_and_dark_versions_with_the_same_words():
+    light, dark = render_link(SHORT, LIGHT), render_link(SHORT, DARK)
+    assert light != dark and _text(light) == _text(dark)
+    assert LIGHT.link.label in light and DARK.link.label in dark
 
 
-def test_contact_pills_are_sage_with_readable_text():
-    svg = render_pill(SHORT, LIGHT)
-    assert LIGHT.pill.fill == "#455F5B"
-    assert LIGHT.pill.fill in svg and LIGHT.pill.line in svg
-    assert LIGHT.pill.label in svg and LIGHT.pill.value in svg
+def test_contact_link_icon_follows_its_id():
+    assert "<ellipse" in render_link(LONG, LIGHT)            # globe
+    assert ">in<" in render_link(dict(SHORT, id="linkedin"), LIGHT)
 
 
 # --- work ------------------------------------------------------------------
@@ -200,12 +172,12 @@ def test_work_row_alt_text_reads_as_a_sentence():
 # --- figure ----------------------------------------------------------------
 
 def test_figure_is_decorative_and_scales():
-    svg = render_figure(96, LIGHT.muted)
+    svg = render_figure(64, LIGHT.figure)
     root = ET.fromstring(svg)
     assert root.get("aria-hidden") == "true"
-    assert LIGHT.muted in svg
-    assert int(root.get("width")) <= 110
-    assert int(ET.fromstring(render_figure(192, LIGHT.muted)).get("width")) > int(root.get("width"))
+    assert LIGHT.figure == DARK.figure == "#C7AE93" and LIGHT.figure in svg
+    assert int(root.get("width")) <= 72
+    assert int(ET.fromstring(render_figure(192, LIGHT.figure)).get("width")) > int(root.get("width"))
 
 
 def test_figure_grid_is_a_rectangle_of_dots():

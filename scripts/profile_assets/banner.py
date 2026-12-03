@@ -14,12 +14,15 @@ from __future__ import annotations
 import math
 from typing import Dict, List, Tuple
 
-from .svg import document, esc, num, text, text_width
+from .svg import document, esc, num
 
 WIDTH = 860
 HEIGHT = 236
 RIGHT = WIDTH - 40           # right edge of the text block
-SANS = "'Segoe UI', 'Helvetica Neue', Helvetica, Arial, sans-serif"
+# Garamond where the viewer has it (Windows with Office, most Macs with EB Garamond or
+# Apple Garamond); otherwise the closest old style serif they do have.
+SERIF = ("Garamond, 'EB Garamond', 'Cormorant Garamond', 'Apple Garamond', "
+         "'Adobe Garamond Pro', Baskerville, 'Book Antiqua', Georgia, serif")
 
 SEA_W = 540                  # how far right the water reaches before it fades out
 HORIZON = 112
@@ -115,15 +118,8 @@ def _gull(x: float, y: float, size: float, period: float, delay: float, colour: 
     )
 
 
-def _envelope(x: float, y: float, colour: str) -> str:
-    """A 12 x 9 envelope outline whose top left corner is (x, y)."""
-    return (f'<g transform="translate({num(x)} {num(y)})" fill="none" stroke="{colour}" '
-            f'stroke-width="1.2" stroke-linejoin="round">'
-            f'<rect width="12" height="9" rx="1.5"/><path d="M.8 1 6 5 11.2 1"/></g>')
-
-
 def render_banner(banner: Dict, theme) -> str:
-    """banner = {name, tagline, details: [str, ...], email}."""
+    """banner = {name, lines: [str, ...]}; the first line leads, the rest sit quieter."""
     b = theme.banner
     defs = (
         f'<defs>'
@@ -146,29 +142,20 @@ def render_banner(banner: Dict, theme) -> str:
     sea = f'<g mask="url(#{MASK_ID})">{"".join(r[0] for r in rows)}</g>'
     sky = _moon(b.value) + "".join(_gull(*g, b.value) for g in GULLS)
 
-    # Right hand block: name, an outlined tagline pill, then the details and the email.
-    name = banner["name"].upper()
-    name_size = 36
+    # Right hand block: the name, a short rule, then the degree on up to three lines.
+    serif = f' font-family="{esc(SERIF)}"'
     parts = [
-        f'<text x="{RIGHT}" y="92" font-family="{esc(SANS)}" font-size="{name_size}" '
-        f'font-weight="300" letter-spacing="4" text-anchor="end" fill="{b.value}">'
-        f'{esc(name)}</text>'
+        f'<text x="{RIGHT}" y="98"{serif} font-size="48" letter-spacing="0.5" '
+        f'text-anchor="end" fill="{b.value}">{esc(banner["name"])}</text>',
+        f'<path d="M{RIGHT - 64} 118h64" stroke="{b.label}" stroke-width="1.2"/>',
     ]
-    tagline = banner["tagline"].upper()
-    pill_w = text_width(tagline, 10.5) + 1.6 * len(tagline) + 32
-    parts.append(f'<rect x="{num(RIGHT - pill_w)}" y="110" width="{num(pill_w)}" height="26" '
-                 f'rx="13" fill="none" stroke="{b.label}" stroke-opacity="0.8"/>')
-    parts.append(text(RIGHT - pill_w / 2, 127, tagline, size=10.5, fill=b.value,
-                      weight="600", spacing=1.6, anchor="middle"))
-    y = 164
-    for line in banner.get("details", []):
-        parts.append(text(RIGHT - 4, y, line, size=11.5, fill=b.label, anchor="end"))
-        y += 19
-    email = banner.get("email")
-    if email:
-        y += 4
-        parts.append(text(RIGHT - 4, y, email, size=11.5, fill=b.value, anchor="end"))
-        parts.append(_envelope(RIGHT - 4 - text_width(email, 11.5) - 20, y - 9, b.value))
+    y = 150
+    for i, line in enumerate(banner.get("lines", [])):
+        lead = i == 0
+        italic = ' font-style="italic"' if line.startswith("affiliated") else ""
+        parts.append(f'<text x="{RIGHT}" y="{y}"{serif}{italic} font-size="{19 if lead else 16}" '
+                     f'text-anchor="end" fill="{b.value if lead else b.label}">{esc(line)}</text>')
+        y += 25 if lead else 22
 
     style = (
         "".join(r[1] for r in rows)
@@ -186,7 +173,5 @@ def render_banner(banner: Dict, theme) -> str:
         + f'<rect width="{WIDTH}" height="{HEIGHT}" rx="16" fill="url(#{GRADIENT_ID})"/>'
         + sky + sea + "".join(parts)
     )
-    alt = f"{banner['name']}. {banner['tagline']}. " + ". ".join(banner.get("details", []))
-    if email:
-        alt += f". {email}"
+    alt = f"{banner['name']}. " + " ".join(banner.get("lines", []))
     return document(WIDTH, HEIGHT, body, title=alt, style=style)

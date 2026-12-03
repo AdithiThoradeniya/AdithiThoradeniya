@@ -6,13 +6,12 @@
 
 banner:
   name: Adithi Thoradeniya
-  tagline: Computer Science undergraduate
-  details:
-    - "BSc (Hons) at IIT · Sri Lanka"
-    - Full stack web and developer tooling
-  email: adithithoradeniya@gmail.com
+  lines:
+    - BSc (Hons) in Computer Science
+    - Informatics Institute of Technology, Sri Lanka
+    - affiliated with University of Westminster, UK
 
-# Inner wall first.
+# Shown as one grid of logo tiles, in this order.
 stack:
   - name: Languages
     tools:
@@ -75,4 +74,4 @@ contact:
      href: "https://portfolio-nu-indol-95.vercel.app"}
 
 figure:
-  width: 124  # px; tall enough that all three contact pills sit beside it
+  width: 64  # px; small, standing at the start of the contact line

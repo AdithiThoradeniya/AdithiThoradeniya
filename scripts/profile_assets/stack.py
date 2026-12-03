@@ -1,80 +1,67 @@
-"""The stack, laid out on three concentric walls drawn as full circles.
+"""The stack as a plain grid of logo tiles: no rings, no names, nothing to read past.
 
-Inner tier first. The walls themselves are transparent: circles, logos and names, with
-nothing painted behind them. They are centred on a board the same width as every other
-panel in the README, so the section lines up with the ones above and below it.
-Tools are spread evenly round each circle, starting at the top.
+Tools run in profile order, wrapping into rows that are centred on a board as wide as
+every other panel. There is a light and a dark version. A handful of logos are drawn in
+near black, which would vanish on a dark tile, so the dark version repaints exactly those
+colours in the theme's tile ink and leaves every other brand colour alone.
 """
 from __future__ import annotations
 
-import math
+import re
 from typing import Dict, List
 
 from .icons import Icon, draw_logo
-from .svg import document, num, text
+from .svg import document, num
 
 WIDTH = 860
-CX = WIDTH / 2
-TOP_PAD = 26
-FIRST_R = 118
-RING_GAP = 96
-LOGO = 30
-INSET = 31         # how far inside its wall a logo sits, centre to line
-NAME_DROP = 21     # from the logo's centre down to the name
-NAME = 9
-START = 90.0       # the first tool sits at the top of each circle
-LEGEND_GAP = 44
+TILE = 56
+GAP = 10
+RADIUS = 12
+LOGO = 32
+PAD_Y = 2          # room for the tile outline at the top and bottom edges
+
+# Fills that read as black. Vercel's mark has no fill at all, so it takes the wrapper's.
+_NEAR_BLACK = re.compile(r'(fill|stop-color)="#(?:181616|161414|000|000000)"', re.I)
+# Two brand blues that sink into a dark tile, each swapped for a lighter blue of its own hue.
+_DIM = {"#00618a": "#4FA3CF", "#0074bd": "#4A9FE3"}
 
 
-def _centre_y(tiers: int) -> float:
-    return TOP_PAD + FIRST_R + max(tiers - 1, 0) * RING_GAP
+def per_row(width: int = WIDTH) -> int:
+    return max(1, (width + GAP) // (TILE + GAP))
+
+
+def _ink(icon: Icon, ink: str, lift: bool) -> Icon:
+    body = _NEAR_BLACK.sub(lambda m: f'{m.group(1)}="{ink}"', icon.body)
+    if lift:
+        for dim, light in _DIM.items():
+            body = re.sub(dim, light, body, flags=re.I)
+    return icon._replace(body=body)
 
 
 def render_stack(tiers: List[Dict], icons: Dict[str, Icon], theme) -> str:
-    """tiers are ordered inner first; each = {name, tools: [{name, icon|mono}]}."""
-    cy = _centre_y(len(tiers))
-    outer = FIRST_R + max(len(tiers) - 1, 0) * RING_GAP
-    height = round(cy + outer + LEGEND_GAP + 18)
-    # A soft board behind the whole thing, so the walls sit on something and the two
-    # near black logos stay readable when GitHub is in dark mode.
-    parts: List[str] = [
-        f'<rect x="0.5" y="0.5" width="{WIDTH - 1}" height="{height - 1}" rx="18" '
-        f'fill="{theme.board}" stroke="{theme.board_edge}"/>'
-    ]
+    """tiers = [{name, tools: [{name, icon|mono}]}]; the tiers only set the order."""
+    tools = [tool for tier in tiers for tool in tier["tools"]]
+    cols = per_row()
+    rows = max(1, -(-len(tools) // cols))
+    height = PAD_Y * 2 + rows * TILE + (rows - 1) * GAP
+    t = theme.tile
 
-    for index, tier in enumerate(tiers):
-        colour = theme.rings[index % len(theme.rings)]
-        r = FIRST_R + index * RING_GAP
-        parts.append(f'<circle cx="{num(CX)}" cy="{num(cy)}" r="{num(r)}" fill="none" '
-                     f'stroke="{colour}" stroke-opacity="0.8" stroke-width="1.8"/>')
+    parts: List[str] = []
+    for r in range(rows):
+        row = tools[r * cols:(r + 1) * cols]
+        span = len(row) * TILE + (len(row) - 1) * GAP
+        x0 = (WIDTH - span) / 2
+        y = PAD_Y + r * (TILE + GAP)
+        for i, tool in enumerate(row):
+            x = x0 + i * (TILE + GAP)
+            parts.append(f'<rect x="{num(x + 0.5)}" y="{num(y + 0.5)}" width="{TILE - 1}" '
+                         f'height="{TILE - 1}" rx="{RADIUS}" fill="{t.fill}" stroke="{t.edge}"/>')
+            icon = icons.get(tool.get("icon", ""))
+            if icon:
+                icon = _ink(icon, t.ink, t.lift)
+            logo = draw_logo(icon, tool.get("mono", tool["name"][:2]),
+                             x + TILE / 2, y + TILE / 2, LOGO, t.ink)
+            parts.append(f'<g fill="{t.ink}">{logo}</g>')
 
-        tools = tier["tools"]
-        for i, tool in enumerate(tools):
-            a = math.radians(START - 360.0 * i / len(tools))
-            cos_a, sin_a = math.cos(a), math.sin(a)
-            lr = r - INSET
-            x, y = CX + lr * cos_a, cy - lr * sin_a
-            parts.append(draw_logo(icons.get(tool.get("icon", "")),
-                                   tool.get("mono", tool["name"][:2]), x, y, LOGO, theme.muted))
-
-            # Each name sits centred just under its logo. Stepping names inward let long
-            # ones at the sides run across the next wall in; under the logo they stay in
-            # their own band all the way round.
-            nx, ny, anchor = x, y + NAME_DROP + 3, "middle"
-            parts.append(text(nx, ny, tool["name"], size=NAME, fill=theme.muted,
-                              anchor=anchor, weight="600"))
-
-    # Legend, so each wall is named once in plain words.
-    bottom = cy + outer + LEGEND_GAP
-    gap = 196
-    start = CX - gap * (len(tiers) - 1) / 2
-    for index, tier in enumerate(tiers):
-        colour = theme.rings[index % len(theme.rings)]
-        x = start + index * gap
-        parts.append(f'<circle cx="{num(x - 74)}" cy="{num(bottom - 4)}" r="4" fill="{colour}"/>')
-        parts.append(text(x - 62, bottom, tier["name"].upper(), size=10, fill=theme.muted,
-                          weight="700", spacing=1.6))
-
-    alt = "Stack: " + "; ".join(
-        f"{t['name']}: " + ", ".join(tool["name"] for tool in t["tools"]) for t in tiers)
+    alt = "Tech stack: " + ", ".join(tool["name"] for tool in tools)
     return document(WIDTH, height, "".join(parts), title=alt)

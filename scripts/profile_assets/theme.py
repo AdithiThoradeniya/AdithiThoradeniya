@@ -36,9 +36,19 @@ class Banner:
 
 
 @dataclass(frozen=True)
-class Pill:
+class Tile:
+    """One square behind each logo in the stack grid."""
     fill: str
-    line: str
+    edge: str
+    ink: str      # replaces near black logo colours, and draws monograms
+    lift: bool = False  # swap the few dark brand blues for lighter ones (dark tiles only)
+
+
+@dataclass(frozen=True)
+class Link:
+    """A contact link drawn straight on the page."""
+    badge: str    # icon circle
+    glyph: str    # icon on the circle
     label: str
     value: str
 
@@ -56,19 +66,22 @@ class Theme:
     accent: str      # shipped
     open_: str       # in progress
     rings: Tuple[str, str, str]
-    pill: Pill
+    tile: Tile
+    link: Link
     banner: Banner
 
 
 _BANNER = Banner(night=NIGHT, top=TEAL, bottom="#2A4A46", label=PAPER_DIM, value=PAPER, bullet=PAPER)
 
-_PILL = Pill(fill=SAGE, line="#354B47", label=PAPER_DIM, value=PAPER)
+# The figure is the one mark shared by both page colours: a beige deep enough to show on
+# white and soft enough to sit quietly on GitHub's near black.
+FIGURE = PAPER_DIM
 
 LIGHT = Theme(
     ink=TEAL,
     text="#3A3233",
     muted=BROWN,
-    figure=SAGE_LIFT,
+    figure=FIGURE,
     board=PAPER,
     board_edge="#C9B096",
     panel=PAPER,
@@ -76,16 +89,18 @@ LIGHT = Theme(
     accent=SAGE,
     open_=BROWN,
     rings=(TEAL, SAGE, BROWN),
-    pill=_PILL,
+    tile=Tile(fill="#FBF4EC", edge="#E4D3BF", ink=NIGHT),
+    link=Link(badge=TEAL, glyph=PAPER, label=TEAL, value=BROWN),
     banner=_BANNER,
 )
 
-# Only the project rows get a second version; everything else stays as it is in both modes.
+# The stack, the project rows and the contact links get a second version; the banner and
+# the figure stay as they are in both modes.
 DARK = Theme(
     ink=PAPER,
     text=PAPER_SOFT,
     muted=SAGE_PALE,
-    figure=SAGE_LIFT,
+    figure=FIGURE,
     board=PAPER,
     board_edge="#C9B096",
     panel=NIGHT,
@@ -93,6 +108,7 @@ DARK = Theme(
     accent=SAGE_PALE,
     open_=PAPER_DIM,
     rings=(TEAL, SAGE, BROWN),
-    pill=_PILL,
+    tile=Tile(fill="#1E2430", edge="#2C3442", ink=PAPER, lift=True),
+    link=Link(badge=PAPER, glyph=TEAL, label=PAPER, value=PAPER_DIM),
     banner=_BANNER,
 )

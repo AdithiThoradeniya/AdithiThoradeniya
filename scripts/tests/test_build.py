@@ -7,10 +7,10 @@ from build import build
 
 REPO = Path(__file__).resolve().parents[2]
 EXPECTED = (
-    ["banner", "stack", "figure"]
+    ["banner", "stack", "stack-dark", "figure"]
     + [f"work-{n}" for n in range(1, 5)]
     + [f"work-{n}-dark" for n in range(1, 5)]
-    + ["contact-email", "contact-linkedin", "contact-portfolio"]
+    + [f"contact-{c}{v}" for c in ("email", "linkedin", "portfolio") for v in ("", "-dark")]
 )
 
 
@@ -62,8 +62,9 @@ def test_every_project_row_is_complete():
         assert len(item["blurb"]) <= 90, item["title"]  # longer and it runs under the pill
 
 
-def test_every_contact_pill_is_linked_from_the_readme():
+def test_every_contact_link_is_in_the_readme_in_both_modes():
     readme = (REPO / "README.md").read_text(encoding="utf-8")
     for item in _profile()["contact"]:
         assert f"assets/contact-{item['id']}.svg" in readme, item["id"]
+        assert f"assets/contact-{item['id']}-dark.svg" in readme, item["id"]
         assert item["href"] in readme, item["href"]

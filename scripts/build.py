@@ -13,7 +13,7 @@ import yaml
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from profile_assets.banner import render_banner  # noqa: E402
-from profile_assets.contact import common_width, render_pill  # noqa: E402
+from profile_assets.contact import render_link  # noqa: E402
 from profile_assets.figure import render_figure  # noqa: E402
 from profile_assets.icons import load_icon_paths  # noqa: E402
 from profile_assets.stack import render_stack  # noqa: E402
@@ -35,13 +35,14 @@ def build(root: Path) -> List[Path]:
 
     write("banner.svg", render_banner(profile["banner"], LIGHT))
     write("stack.svg", render_stack(profile["stack"], icons, LIGHT))
-    # Only the project rows get a second version; the rest stay light in both modes.
+    write("stack-dark.svg", render_stack(profile["stack"], icons, DARK))
+    # The stack, project rows and contact links get a dark version; the rest stay as is.
     for n, item in enumerate(profile["work"], start=1):
         write(f"work-{n}.svg", render_row(item, LIGHT))
         write(f"work-{n}-dark.svg", render_row(item, DARK))
-    wide = common_width(profile["contact"])
     for item in profile["contact"]:
-        write(f"contact-{item['id']}.svg", render_pill(item, LIGHT, wide))
+        write(f"contact-{item['id']}.svg", render_link(item, LIGHT))
+        write(f"contact-{item['id']}-dark.svg", render_link(item, DARK))
     write("figure.svg", render_figure(int(profile["figure"]["width"]), LIGHT.figure))
     return written
 

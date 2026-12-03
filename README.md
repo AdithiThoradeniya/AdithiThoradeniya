@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Adithi Thoradeniya. Computer Science undergraduate, BSc (Hons) at IIT, Sri Lanka. Full stack web and developer tooling." src="assets/banner.svg" width="100%">
+  <img alt="Adithi Thoradeniya. BSc (Hons) in Computer Science, Informatics Institute of Technology, Sri Lanka, affiliated with University of Westminster, UK." src="assets/banner.svg" width="100%">
 </p>
 
 ### Overview
@@ -13,17 +13,20 @@ teams while continuing to grow both technically and professionally.
 <p align="center">
   <a href="#overview">Overview</a> &nbsp;·&nbsp;
   <a href="#tech-stack">Tech Stack</a> &nbsp;·&nbsp;
-  <a href="#selected-work">Selected work</a> &nbsp;·&nbsp;
+  <a href="#recent-work">Recent Work</a> &nbsp;·&nbsp;
   <a href="#contact">Contact</a>
 </p>
 
 ### Tech Stack
 
 <p align="center">
-  <img alt="The stack on three concentric walls. Languages: JavaScript, TypeScript, Java, Python, SQL. Frameworks and data: React, HTML5, CSS, Ant Design, Node.js, GraphQL, Spring Boot, RabbitMQ, MongoDB, MySQL. Tools and ops: Playwright, Bruno, Postman, Figma, Git, GitHub, Bitbucket, Jira, Docker, GitHub Actions, Vercel." src="assets/stack.svg" width="100%">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="assets/stack-dark.svg">
+    <img alt="Tech stack: JavaScript, TypeScript, Java, Python, SQL, React, HTML5, CSS, Ant Design, Node.js, GraphQL, Spring Boot, RabbitMQ, MongoDB, MySQL, Playwright, Bruno, Postman, Figma, Git, GitHub, Bitbucket, Jira, Docker, GitHub Actions, Vercel." src="assets/stack.svg" width="100%">
+  </picture>
 </p>
 
-### Selected work
+### Recent Work
 
 <p align="center">
   <picture>
@@ -37,14 +40,12 @@ teams while continuing to grow both technically and professionally.
 
 ### Contact
 
-<img src="assets/figure.svg" align="left" width="124" alt="">
-
-<a href="mailto:adithithoradeniya@gmail.com"><img alt="Email: adithithoradeniya@gmail.com" src="assets/contact-email.svg"></a>
-<a href="https://www.linkedin.com/in/adithi-thoradeniya-5042b1325"><img alt="LinkedIn: adithi-thoradeniya" src="assets/contact-linkedin.svg"></a>
-
-<a href="https://portfolio-nu-indol-95.vercel.app"><img alt="Portfolio: portfolio-nu-indol-95.vercel.app" src="assets/contact-portfolio.svg"></a>
-
-<br clear="left">
+<p>
+  <img src="assets/figure.svg" width="64" align="middle" alt="">&nbsp;&nbsp;&nbsp;
+  <a href="mailto:adithithoradeniya@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-email-dark.svg"><img align="middle" alt="Email: adithithoradeniya@gmail.com" src="assets/contact-email.svg"></picture></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://www.linkedin.com/in/adithi-thoradeniya-5042b1325"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-linkedin-dark.svg"><img align="middle" alt="LinkedIn: adithi-thoradeniya" src="assets/contact-linkedin.svg"></picture></a>&nbsp;&nbsp;&nbsp;
+  <a href="https://portfolio-nu-indol-95.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-portfolio-dark.svg"><img align="middle" alt="Portfolio: portfolio-nu-indol-95.vercel.app" src="assets/contact-portfolio.svg"></picture></a>
+</p>
 
 <p align="center">
   <picture>
