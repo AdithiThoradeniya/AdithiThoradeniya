@@ -175,7 +175,8 @@ def test_figure_is_decorative_and_scales():
     svg = render_figure(64, LIGHT.figure)
     root = ET.fromstring(svg)
     assert root.get("aria-hidden") == "true"
-    assert LIGHT.figure == DARK.figure == "#C7AE93" and LIGHT.figure in svg
+    assert LIGHT.figure == LIGHT.link.badge and DARK.figure == DARK.link.badge
+    assert LIGHT.figure in svg
     assert int(root.get("width")) <= 72
     assert int(ET.fromstring(render_figure(192, LIGHT.figure)).get("width")) > int(root.get("width"))
 

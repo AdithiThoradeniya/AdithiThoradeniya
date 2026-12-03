@@ -75,15 +75,12 @@ class Theme:
 
 _BANNER = Banner(night=NIGHT, top=TEAL, bottom="#2A4A46", label=PAPER_DIM, value=PAPER, bullet=PAPER)
 
-# The figure is the one mark shared by both page colours: a beige deep enough to show on
-# white and soft enough to sit quietly on GitHub's near black.
-FIGURE = PAPER_DIM
 
 LIGHT = Theme(
     ink=TEAL,
     text="#3A3233",
     muted=BROWN,
-    figure=FIGURE,
+    figure=NAVY,
     board=PAPER,
     board_edge="#C9B096",
     panel=PAPER,
@@ -92,17 +89,17 @@ LIGHT = Theme(
     open_=BROWN,
     rings=(TEAL, SAGE, BROWN),
     tile=Tile(fill="#FBF4EC", edge="#E4D3BF", ink=NIGHT),
-    link=Link(badge=NAVY, glyph=PAPER, label=TEAL, value=BROWN),
+    link=Link(badge=NAVY, glyph=PAPER, label=NAVY, value=NAVY),
     banner=_BANNER,
 )
 
-# The stack, the project rows and the contact links get a second version; the banner and
-# the figure stay as they are in both modes.
+# The stack, the project rows, the contact links and the figure get a second version;
+# the banner stays as it is in both modes.
 DARK = Theme(
     ink=PAPER,
     text=PAPER_SOFT,
     muted=SAGE_PALE,
-    figure=FIGURE,
+    figure=NAVY_LIFT,
     board=PAPER,
     board_edge="#C9B096",
     panel=NIGHT,
@@ -111,6 +108,6 @@ DARK = Theme(
     open_=PAPER_DIM,
     rings=(TEAL, SAGE, BROWN),
     tile=Tile(fill="#1E2430", edge="#2C3442", ink=PAPER, lift=True),
-    link=Link(badge=NAVY_LIFT, glyph=PAPER, label=PAPER, value=PAPER_DIM),
+    link=Link(badge=NAVY_LIFT, glyph=PAPER, label=NAVY_LIFT, value=NAVY_LIFT),
     banner=_BANNER,
 )

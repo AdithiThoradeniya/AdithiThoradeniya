@@ -41,7 +41,7 @@ teams while continuing to grow both technically and professionally.
 ### Contact
 
 <p>
-  <img src="assets/figure.svg" width="64" align="middle" alt="">&nbsp;&nbsp;&nbsp;
+  <picture><source media="(prefers-color-scheme: dark)" srcset="assets/figure-dark.svg"><img src="assets/figure.svg" width="64" align="middle" alt=""></picture>&nbsp;&nbsp;&nbsp;
   <a href="mailto:adithithoradeniya@gmail.com"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-email-dark.svg"><img align="middle" alt="Email: adithithoradeniya@gmail.com" src="assets/contact-email.svg"></picture></a>&nbsp;&nbsp;&nbsp;
   <a href="https://www.linkedin.com/in/adithi-thoradeniya-5042b1325"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-linkedin-dark.svg"><img align="middle" alt="LinkedIn: adithi-thoradeniya" src="assets/contact-linkedin.svg"></picture></a>&nbsp;&nbsp;&nbsp;
   <a href="https://portfolio-nu-indol-95.vercel.app"><picture><source media="(prefers-color-scheme: dark)" srcset="assets/contact-portfolio-dark.svg"><img align="middle" alt="Portfolio: portfolio-nu-indol-95.vercel.app" src="assets/contact-portfolio.svg"></picture></a>

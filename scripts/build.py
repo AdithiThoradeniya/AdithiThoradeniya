@@ -36,14 +36,16 @@ def build(root: Path) -> List[Path]:
     write("banner.svg", render_banner(profile["banner"], LIGHT))
     write("stack.svg", render_stack(profile["stack"], icons, LIGHT))
     write("stack-dark.svg", render_stack(profile["stack"], icons, DARK))
-    # The stack, project rows and contact links get a dark version; the rest stay as is.
+    # The stack, project rows, contact links and figure get a dark version.
     for n, item in enumerate(profile["work"], start=1):
         write(f"work-{n}.svg", render_row(item, LIGHT))
         write(f"work-{n}-dark.svg", render_row(item, DARK))
     for item in profile["contact"]:
         write(f"contact-{item['id']}.svg", render_link(item, LIGHT))
         write(f"contact-{item['id']}-dark.svg", render_link(item, DARK))
-    write("figure.svg", render_figure(int(profile["figure"]["width"]), LIGHT.figure))
+    width = int(profile["figure"]["width"])
+    write("figure.svg", render_figure(width, LIGHT.figure))
+    write("figure-dark.svg", render_figure(width, DARK.figure))
     return written
 
 
